@@ -14,7 +14,7 @@ import {
   trackBeginCheckout,
   trackPurchase,
 } from '../lib/analytics'
-import { normalizeSalePromo } from '../lib/settings'
+import { normalizeBogoPromo, normalizeSalePromo } from '../lib/settings'
 import TikTokReward from './TikTokReward'
 
 const AU_STATES = [
@@ -147,6 +147,7 @@ function OrderSummary({
   disc,
   promoApplied,
   promoCode = 'PRIMAL15',
+  isBogoPromo = false,
   redeemDisc = 0,
   shipFee,
   shipLabel,
@@ -163,7 +164,9 @@ function OrderSummary({
       </div>
       {promoApplied && disc > 0 && (
         <div className="summary-line discount">
-          <span>{promoCode} Discount</span>
+          <span>
+            {isBogoPromo ? `${promoCode} · Buy 1 Get 1 Free` : `${promoCode} Discount`}
+          </span>
           <span>–{fmt(disc)}</span>
         </div>
       )}
@@ -301,6 +304,7 @@ export default function Checkout() {
     earnPts,
     promoApplied,
     promoCode,
+    isBogoPromo,
     tiktokPromoCode,
     tiktokPromoCodes,
     ptsPerDollar,
@@ -321,6 +325,9 @@ export default function Checkout() {
     .replace(/^HALLOWEEN30$/, 'BLACKFRIDAY30')
   const salePercent = Number(promoSettings?.salePercent) || 30
   const salePromo = normalizeSalePromo(promoSettings)
+  const bogoPromo = normalizeBogoPromo(promoSettings)
+  const bogoEnabled = bogoPromo.enabled
+  const bogoCode = bogoPromo.code
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const onCheckoutRoute = pathname === '/checkout'
@@ -740,11 +747,13 @@ setApplyingTiktok(true)
                   <label>Promo code</label>
                   <div className="promo-input-group">
                     <input
-                      placeholder={
-                        saleEnabled
-                          ? `${saleCode} / ${welcomePromoCode}`
-                          : welcomePromoCode
-                      }
+                      placeholder={[
+                        saleEnabled ? saleCode : null,
+                        bogoEnabled ? bogoCode : null,
+                        welcomePromoCode,
+                      ]
+                        .filter(Boolean)
+                        .join(' / ')}
                       type="text"
                       value={promoInput}
                       onChange={(e) => {
@@ -776,12 +785,23 @@ setApplyingTiktok(true)
                     </p>
                   ) : (
                     <p className="promo-hint muted">
-                      {saleEnabled ? (
+                      {saleEnabled || bogoEnabled ? (
                         <>
-                          Black Friday: <strong>{saleCode}</strong> for{' '}
-                          {salePercent}% storewide (once per email). Welcome:{' '}
-                          {welcomePromoCode}. TikTok codes apply on Payment after
-                          approval.
+                          Pick one end-of-year offer (can’t stack):{' '}
+                          {saleEnabled && (
+                            <>
+                              <strong>{saleCode}</strong> for {salePercent}% off
+                            </>
+                          )}
+                          {saleEnabled && bogoEnabled && ' · '}
+                          {bogoEnabled && (
+                            <>
+                              <strong>{bogoCode}</strong> Buy 1 Get 1 Free
+                              (cheapest free; need 2+ items)
+                            </>
+                          )}
+                          . Once per email. Welcome: {welcomePromoCode}. TikTok
+                          codes apply on Payment after approval.
                         </>
                       ) : (
                         <>
@@ -825,6 +845,7 @@ setApplyingTiktok(true)
                   disc={disc}
                   promoApplied={promoApplied}
                   promoCode={promoCode}
+                  isBogoPromo={isBogoPromo}
                   redeemDisc={redeemDisc}
                   shipFee={qualifiesFreeShip ? 0 : null}
                   shipLabel={
@@ -1075,6 +1096,7 @@ setApplyingTiktok(true)
                   disc={disc}
                   promoApplied={promoApplied}
                   promoCode={promoCode}
+                  isBogoPromo={isBogoPromo}
                   redeemDisc={redeemDisc}
                   shipFee={shipFee}
                   shipLabel={shipLabel}
@@ -1251,6 +1273,7 @@ setApplyingTiktok(true)
                   disc={disc}
                   promoApplied={promoApplied}
                   promoCode={promoCode}
+                  isBogoPromo={isBogoPromo}
                   redeemDisc={redeemDisc}
                   shipFee={shipFee}
                   shipLabel={shipLabel}

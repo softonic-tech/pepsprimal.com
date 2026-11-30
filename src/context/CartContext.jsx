@@ -16,11 +16,13 @@ import {
 import { trackAddToCart } from '../lib/analytics'
 import { bundleUnitPrice } from '../lib/bundlePricing'
 import {
+  computeBogoDiscount,
   getTikTokRewardEntitlement,
   hasUsedPromoCode,
   ordersShowPromoUsed,
   redeemTikTokReward,
   findTikTokPromoCode,
+  resolveBogoPromo,
   resolveSalePromo,
   resolveTikTokPromoCode,
   resolveTikTokPromoCodes,
@@ -79,6 +81,7 @@ export function CartProvider({ children }) {
   const tiktokSettingsPercent = resolveTikTokPromoPercent(promo)
   const tiktokCodeList = tiktokCodes.map((c) => c.code).join(', ')
   const salePromo = resolveSalePromo(promo)
+  const bogoPromo = resolveBogoPromo(promo)
   const ptsPerDollar = Number(points.perDollar) || 0
 
   const initialWelcome = useMemo(() => readWelcomeOffer(), [])
@@ -157,7 +160,15 @@ export function CartProvider({ children }) {
     promoApplied && appliedPromoPercent > 0
       ? appliedPromoPercent
       : welcomePercent
-  const disc = promoApplied ? sub * (promoPercent / 100) : 0
+  const isBogoPromo =
+    promoApplied &&
+    bogoPromo.enabled &&
+    appliedPromoCode === bogoPromo.code
+  const disc = promoApplied
+    ? isBogoPromo
+      ? computeBogoDiscount(cartItems)
+      : sub * (promoPercent / 100)
+    : 0
   const canRedeem =
     isLoggedIn && (user?.points || 0) >= REDEEM_POINTS && sub > 0
   const redeemDisc = redeemApplied && canRedeem ? REDEEM_VALUE : 0
@@ -264,7 +275,7 @@ export function CartProvider({ children }) {
       if (salePromo.enabled && trimmed === salePromo.code) {
         if (!checkEmail || !checkEmail.includes('@')) {
           const message =
-            'Enter your email on the Shipping step first, then apply the Black Friday code.'
+            'Enter your email on the Shipping step first, then apply the 30% sale code.'
           toast(message, 'error')
           return { ok: false, reason: 'need_email', message }
         }
@@ -289,9 +300,52 @@ export function CartProvider({ children }) {
         setAppliedPromoPercent(salePromo.percent)
         setTiktokRewardId(null)
         writeWelcomeOffer({ claimed: false })
-        const message = `${salePromo.percent}% ${salePromo.label} applied ✓`
+        const message = `${salePromo.percent}% ${salePromo.label} applied ✓ (not stackable with BOGO)`
         toast(message)
         return { ok: true, reason: 'sale', message }
+      }
+
+      if (bogoPromo.enabled && trimmed === bogoPromo.code) {
+        if (!checkEmail || !checkEmail.includes('@')) {
+          const message =
+            'Enter your email on the Shipping step first, then apply the BOGO code.'
+          toast(message, 'error')
+          return { ok: false, reason: 'need_email', message }
+        }
+        const unitCount = cartItems.reduce(
+          (sum, item) => sum + Math.max(0, Math.floor(Number(item.qty) || 0)),
+          0,
+        )
+        if (unitCount < 2) {
+          const message =
+            'Add at least 2 items to use Buy 1 Get 1 Free (cheapest item free).'
+          toast(message, 'error')
+          return { ok: false, reason: 'bogo_need_qty', message }
+        }
+        if (ordersShowPromoUsed(orders, bogoPromo.code)) {
+          const message = `${bogoPromo.code} can only be used once per customer`
+          toast(message, 'error')
+          clearPromo()
+          return { ok: false, reason: 'bogo_used', message }
+        }
+        const usedBogo = await hasUsedPromoCode(bogoPromo.code, {
+          email: checkEmail,
+          userId: user?.id,
+        })
+        if (usedBogo) {
+          const message = `${bogoPromo.code} can only be used once per customer`
+          toast(message, 'error')
+          clearPromo()
+          return { ok: false, reason: 'bogo_used', message }
+        }
+        setPromoApplied(true)
+        setAppliedPromoCode(bogoPromo.code)
+        setAppliedPromoPercent(0)
+        setTiktokRewardId(null)
+        writeWelcomeOffer({ claimed: false })
+        const message = `${bogoPromo.label} applied ✓ (not stackable with ${salePromo.code})`
+        toast(message)
+        return { ok: true, reason: 'bogo', message }
       }
 
       const tiktokMatch = findTikTokPromoCode(promo, trimmed)
@@ -324,8 +378,9 @@ export function CartProvider({ children }) {
       }
 
       if (trimmed !== welcomeCode) {
-        const saleHint = salePromo.enabled ? ` or ${salePromo.code} (sale)` : ''
-        const message = `That code is not valid — try ${welcomeCode} (welcome)${saleHint} or a TikTok code (${tiktokCodeList || tiktokCode})`
+        const saleHint = salePromo.enabled ? ` or ${salePromo.code} (30% off)` : ''
+        const bogoHint = bogoPromo.enabled ? ` or ${bogoPromo.code} (BOGO)` : ''
+        const message = `That code is not valid — try ${welcomeCode} (welcome)${saleHint}${bogoHint} or a TikTok code (${tiktokCodeList || tiktokCode})`
         toast(message, 'error')
         return { ok: false, reason: 'invalid', message }
       }
@@ -358,6 +413,8 @@ export function CartProvider({ children }) {
       return { ok: true, reason: 'welcome', message }
     },
     [
+      bogoPromo,
+      cartItems,
       clearPromo,
       orders,
       promo,
@@ -450,6 +507,17 @@ export function CartProvider({ children }) {
       const activeCode = appliedPromoCode || welcomeCode
       const isTikTokPromo =
         Boolean(tiktokRewardId) && Boolean(findTikTokPromoCode(promo, activeCode))
+      const isBogoActive =
+        bogoPromo.enabled && activeCode === bogoPromo.code
+
+      if (isBogoActive && promoDiscount <= 0) {
+        clearPromo()
+        const err = new Error(
+          'Buy 1 Get 1 Free needs at least 2 items in your cart',
+        )
+        toast(err.message, 'error')
+        throw err
+      }
 
       if (promoDiscount > 0) {
         if (isTikTokPromo) {
@@ -466,22 +534,23 @@ export function CartProvider({ children }) {
             throw err
           }
         } else {
-          if (ordersShowPromoUsed(orders, welcomeCode)) {
+          const codeToCheck = String(activeCode || '').toUpperCase()
+          if (ordersShowPromoUsed(orders, codeToCheck)) {
             clearPromo()
             const err = new Error(
-              'This welcome code can only be used once per customer',
+              `${codeToCheck} can only be used once per customer`,
             )
             toast(err.message, 'error')
             throw err
           }
-          const used = await hasUsedPromoCode(welcomeCode, {
+          const used = await hasUsedPromoCode(codeToCheck, {
             email: shipEmail,
             userId: user?.id,
           })
           if (used === true) {
             clearPromo()
             const err = new Error(
-              'This welcome code can only be used once per customer',
+              `${codeToCheck} can only be used once per customer`,
             )
             toast(err.message, 'error')
             throw err
@@ -563,6 +632,7 @@ export function CartProvider({ children }) {
     [
       appliedPromoCode,
       authLoading,
+      bogoPromo,
       canRedeem,
       cartItems,
       clearPromo,
@@ -595,9 +665,11 @@ export function CartProvider({ children }) {
     promoApplied,
     promoCode,
     promoPercent,
+    isBogoPromo,
     tiktokPromoCode: tiktokCode,
     tiktokPromoCodes: tiktokCodes,
     salePromo,
+    bogoPromo,
     ptsPerDollar,
     signedUp,
     welcomeSeen,

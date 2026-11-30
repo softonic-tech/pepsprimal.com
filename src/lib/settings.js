@@ -14,6 +14,10 @@ export const DEFAULT_SETTINGS = {
     salePercent: 30,
     saleLabel: 'Black Friday sale',
     saleImage: '',
+    bogoEnabled: true,
+    bogoCode: 'BOGO',
+    bogoLabel: 'Buy 1 Get 1 Free',
+    bogoImage: '/bogo-sale.jpg',
   },
   shipping: {
     freeThreshold: 150,
@@ -75,9 +79,36 @@ export function normalizeSalePromo(promo) {
   return { enabled, code, percent, label, image }
 }
 
+/**
+ * Storewide Buy 1 Get 1 Free (mix-and-match: cheapest units free).
+ * Mutually exclusive with the % sale — one promo slot at checkout.
+ */
+export function normalizeBogoPromo(promo) {
+  let code =
+    String(promo?.bogoCode ?? DEFAULT_SETTINGS.promo.bogoCode)
+      .trim()
+      .toUpperCase() || 'BOGO'
+  const saleCode = normalizeSalePromo(promo).code
+  if (code === saleCode || code === 'HALLOWEEN30' || code === 'BLACKFRIDAY30') {
+    code = 'BOGO'
+  }
+
+  const label =
+    String(promo?.bogoLabel ?? DEFAULT_SETTINGS.promo.bogoLabel).trim() ||
+    'Buy 1 Get 1 Free'
+
+  const image = String(
+    promo?.bogoImage ?? DEFAULT_SETTINGS.promo.bogoImage ?? '',
+  ).trim()
+
+  const enabled = promo?.bogoEnabled !== false && Boolean(code)
+  return { enabled, code, label, image }
+}
+
 /** Normalize TikTok redeem codes (supports legacy single code fields). */
 export function normalizeTikTokCodes(promo) {
   const saleCode = normalizeSalePromo(promo).code
+  const bogoCode = normalizeBogoPromo(promo).code
   const raw = Array.isArray(promo?.tiktokCodes) ? promo.tiktokCodes : []
   const fromList = raw
     .map((row) => ({
@@ -91,8 +122,10 @@ export function normalizeTikTokCodes(promo) {
       (row) =>
         row.code &&
         row.code !== saleCode &&
+        row.code !== bogoCode &&
         row.code !== 'HALLOWEEN30' &&
-        row.code !== 'BLACKFRIDAY30',
+        row.code !== 'BLACKFRIDAY30' &&
+        row.code !== 'BOGO',
     )
 
   if (fromList.length) {
@@ -108,7 +141,7 @@ export function normalizeTikTokCodes(promo) {
     String(promo?.tiktokCode || 'TIKTOK50')
       .trim()
       .toUpperCase() || 'TIKTOK50'
-  if (code === saleCode) {
+  if (code === saleCode || code === bogoCode) {
     return [{ label: 'TikTok reward', code: 'TIKTOK50', percent: 50 }]
   }
   const percent = Math.min(
@@ -131,20 +164,25 @@ export function mergeSettings(row) {
       : undefined,
   }
   const sale = normalizeSalePromo(promoMerged)
-  const promoWithSale = {
+  const bogo = normalizeBogoPromo({ ...promoMerged, saleCode: sale.code })
+  const promoWithOffers = {
     ...promoMerged,
     saleEnabled: sale.enabled,
     saleCode: sale.code,
     salePercent: sale.percent,
     saleLabel: sale.label,
     saleImage: sale.image,
+    bogoEnabled: bogo.enabled,
+    bogoCode: bogo.code,
+    bogoLabel: bogo.label,
+    bogoImage: bogo.image,
   }
-  const tiktokCodes = normalizeTikTokCodes(promoWithSale)
+  const tiktokCodes = normalizeTikTokCodes(promoWithOffers)
   const primary = tiktokCodes[0]
   return {
     bank: { ...DEFAULT_SETTINGS.bank, ...(row.bank || {}) },
     promo: {
-      ...promoWithSale,
+      ...promoWithOffers,
       tiktokCodes,
       tiktokCode: primary.code,
       tiktokPercent: primary.percent,

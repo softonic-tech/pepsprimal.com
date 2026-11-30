@@ -76,8 +76,8 @@ export const PRODUCTS = [
     variants: [
       { id: '5mg', label: '5MG', price: 69, img: 'primal-peps-transparent-vials/mots-c-5mg.png', stock: 0 },
       { id: '10mg', label: '10MG', price: 80, img: 'primal-peps-transparent-vials/mots-c-10mg.png', stock: 100 },
-      { id: '20mg', label: '20MG', price: 110, img: 'https://pyccunarqluxmmhczwsk.supabase.co/storage/v1/object/public/product-images/mots/20mg.png', stock: 0 },
-      { id: '40mg', label: '40MG', price: 145, img: 'primal-peps-transparent-vials/mots-c-40mg.png', stock: 100 },
+      { id: '20mg', label: '20MG', price: 110, img: 'https://pyccunarqluxmmhczwsk.supabase.co/storage/v1/object/public/product-images/mots/20mg.png', stock: 1 },
+      { id: '40mg', label: '40MG', price: 145, img: 'primal-peps-transparent-vials/mots-c-40mg.png', stock: 1 },
     ],
   },
   {
@@ -154,8 +154,8 @@ export const PRODUCTS = [
       'The copper-binding tripeptide essential for matrix signalling and cellular repair research.',
     hue: '#d98e1b',
     variants: [
-      { id: '50mg', label: '50MG', price: 70, img: 'primal-peps-transparent-vials/ghk-cu-50mg.png', stock: 100 },
-      { id: '100mg', label: '100MG', price: 88, img: 'primal-peps-transparent-vials/ghk-cu-100mg.png', stock: 0 },
+      { id: '50mg', label: '50MG', price: 70, img: 'primal-peps-transparent-vials/ghk-cu-50mg.png', stock: 4 },
+      { id: '100mg', label: '100MG', price: 88, img: 'primal-peps-transparent-vials/ghk-cu-100mg.png', stock: 4 },
     ],
   },
   {
@@ -886,8 +886,8 @@ export const PRODUCTS = [
       'A compact NNMT-pathway tool compound for modern metabolic and NAD+ research.',
     hue: '#f7c04a',
     variants: [
-      { id: '10mg', label: '10MG', price: 75, img: 'https://pyccunarqluxmmhczwsk.supabase.co/storage/v1/object/public/product-images/5amino/10mg.png', stock: 0 },
-      { id: '50mg', label: '50MG', price: 145, img: 'https://pyccunarqluxmmhczwsk.supabase.co/storage/v1/object/public/product-images/5amino/50mg.png', stock: 0 },
+      { id: '10mg', label: '10MG', price: 75, img: 'https://pyccunarqluxmmhczwsk.supabase.co/storage/v1/object/public/product-images/5amino/10mg.png', stock: 1 },
+      { id: '50mg', label: '50MG', price: 145, img: 'https://pyccunarqluxmmhczwsk.supabase.co/storage/v1/object/public/product-images/5amino/50mg.png', stock: 1 },
     ],
   },
   {
@@ -959,7 +959,7 @@ export const PRODUCTS = [
       'The classic short-acting CJC analogue for pulsatile GH-axis research.',
     hue: '#d98e1b',
     variants: [
-      { id: '10mg', label: '10MG', price: 85, img: 'https://pyccunarqluxmmhczwsk.supabase.co/storage/v1/object/public/product-images/cjcnodac/10mg.png', stock: 0 },
+      { id: '10mg', label: '10MG', price: 85, img: 'https://pyccunarqluxmmhczwsk.supabase.co/storage/v1/object/public/product-images/cjcnodac/10mg.png', stock: 1 },
     ],
   },
   {
@@ -995,7 +995,7 @@ export const PRODUCTS = [
       'A selective GH secretagogue staple for endocrine and recovery-pathway research.',
     hue: '#f7c04a',
     variants: [
-      { id: '10mg', label: '10MG', price: 75, img: 'https://pyccunarqluxmmhczwsk.supabase.co/storage/v1/object/public/product-images/ipa/10mg.png', stock: 0 },
+      { id: '10mg', label: '10MG', price: 75, img: 'https://pyccunarqluxmmhczwsk.supabase.co/storage/v1/object/public/product-images/ipa/10mg.png', stock: 1 },
     ],
   },
   {
@@ -1031,7 +1031,7 @@ export const PRODUCTS = [
       'A classic CNS-linked nonapeptide for sleep and stress-adaptation research models.',
     hue: '#e8a020',
     variants: [
-      { id: '10mg', label: '10MG', price: 70, img: 'https://pyccunarqluxmmhczwsk.supabase.co/storage/v1/object/public/product-images/dsip/10mg.png', stock: 0 },
+      { id: '10mg', label: '10MG', price: 70, img: 'https://pyccunarqluxmmhczwsk.supabase.co/storage/v1/object/public/product-images/dsip/10mg.png', stock: 1 },
     ],
   },
   {
@@ -1103,7 +1103,7 @@ export const PRODUCTS = [
       'The core cellular antioxidant tripeptide for redox and detoxification research.',
     hue: '#f7c04a',
     variants: [
-      { id: '1500mg', label: '1500MG', price: 65, img: 'https://pyccunarqluxmmhczwsk.supabase.co/storage/v1/object/public/product-images/glutathione/1500mg.png', stock: 0 },
+      { id: '1500mg', label: '1500MG', price: 65, img: 'https://pyccunarqluxmmhczwsk.supabase.co/storage/v1/object/public/product-images/glutathione/1500mg.png', stock: 1 },
     ],
   },
   {
@@ -1139,7 +1139,7 @@ export const PRODUCTS = [
       'A key upstream peptide for GnRH-axis and reproductive neuroendocrine studies.',
     hue: '#e8a020',
     variants: [
-      { id: '10mg', label: '10MG', price: 80, img: 'https://pyccunarqluxmmhczwsk.supabase.co/storage/v1/object/public/product-images/kisspeptin/10mg.png', stock: 0 },
+      { id: '10mg', label: '10MG', price: 80, img: 'https://pyccunarqluxmmhczwsk.supabase.co/storage/v1/object/public/product-images/kisspeptin/10mg.png', stock: 1 },
     ],
   },
   {
@@ -1175,7 +1175,79 @@ export const PRODUCTS = [
       'A compact longevity-research tetrapeptide centred on telomerase and ageing pathways.',
     hue: '#d98e1b',
     variants: [
-      { id: '10mg', label: '10MG', price: 75, img: 'https://pyccunarqluxmmhczwsk.supabase.co/storage/v1/object/public/product-images/epithalon/10mg.png', stock: 0 },
+      { id: '10mg', label: '10MG', price: 75, img: 'https://pyccunarqluxmmhczwsk.supabase.co/storage/v1/object/public/product-images/epithalon/10mg.png', stock: 1 },
+    ],
+  },
+  {
+    id: 'snap8',
+    name: 'Snap-8',
+    aka: ['Acetyl octapeptide-3', 'Acetyl glutamyl heptapeptide-1'],
+    sub: 'Acetyl octapeptide studied in dermal expression-line research models.',
+    tag: 'New drop',
+    cat: 'repair',
+    categoryLabel: 'Skin & Cellular Research',
+    cas: '868844-74-0',
+    mw: '1,075 Da',
+    lot: 'PP-2026-033',
+    form: 'Lyophilised powder',
+    purity: '99%+',
+    storageLyophilised: '-20 °C — protect from light & moisture',
+    storageReconstituted: '2–8 °C — use within 28 days',
+    reconstitution: 'Bacteriostatic water (recommended)',
+    perks: [
+      'Dermal expression-line models',
+      'Neuromuscular signalling research',
+      'Octapeptide tool compound',
+    ],
+    researchFocus: [
+      'Neuromuscular signalling in dermal research models',
+      'Expression-line and skin-surface studies',
+      'Synthetic octapeptide pathway research',
+      'Comparison with shorter acetyl peptide analogues',
+    ],
+    description:
+      'Snap-8 (acetyl octapeptide-3) is a synthetic octapeptide studied in dermal research for neuromuscular signalling associated with expression lines. Supplied lyophilised for laboratory reconstitution.',
+    story:
+      'A synthetic octapeptide for dermal expression-line and neuromuscular signalling research.',
+    hue: '#e8a020',
+    variants: [
+      { id: '10mg', label: '10MG', price: 65, img: 'primal-peps-transparent-vials/snap-8-10mg.png', stock: 1 },
+    ],
+  },
+  {
+    id: 'aod9604',
+    name: 'AOD-9604',
+    aka: ['AOD 9604', 'hGH fragment 176–191'],
+    sub: 'hGH fragment 176–191 analogue for lipid-metabolism research.',
+    tag: 'New drop',
+    cat: 'metabolic',
+    categoryLabel: 'Metabolic Research',
+    cas: '221231-10-3',
+    mw: '1,815 Da',
+    lot: 'PP-2026-034',
+    form: 'Lyophilised powder',
+    purity: '99%+',
+    storageLyophilised: '-20 °C — protect from light & moisture',
+    storageReconstituted: '2–8 °C — use within 28 days',
+    reconstitution: 'Bacteriostatic water (recommended)',
+    perks: [
+      'Lipid-metabolism models',
+      'hGH fragment analogue',
+      'Separate from full-length GH',
+    ],
+    researchFocus: [
+      'Lipid-metabolism pathway models',
+      'hGH fragment 176–191 analogue studies',
+      'Cartilage and connective-tissue research models',
+      'Comparison with full-length growth-hormone tools',
+    ],
+    description:
+      'AOD-9604 is a synthetic analogue of the hGH fragment 176–191, studied in lipid-metabolism and cartilage research models separately from full-length growth hormone. Supplied lyophilised for laboratory reconstitution.',
+    story:
+      'An hGH-fragment analogue used in lipid-metabolism research, separate from full-length growth hormone.',
+    hue: '#f7c04a',
+    variants: [
+      { id: '10mg', label: '10MG', price: 110, img: 'primal-peps-transparent-vials/aod-9604-10mg.png', stock: 1 },
     ],
   },
 ]

@@ -1437,6 +1437,76 @@ body.announce-visible .scroll-progress{top:36px}
   .bf-sale-mark{min-height:220px}
 }
 
+/* ---------- Buy 1 Get 1 Free sale ---------- */
+.bogo-sale-sec{
+  position:relative;overflow:hidden;
+  border-block:1px solid rgba(64,140,220,.28);
+  padding-block:clamp(52px,8vw,96px);
+  background:#04070c;
+}
+.bogo-sale-plane{
+  position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 60% 65% at 18% 35%,rgba(64,140,220,.18),transparent 58%),
+    radial-gradient(ellipse 45% 50% at 90% 75%,rgba(232,160,32,.06),transparent 55%),
+    linear-gradient(180deg,#081018 0%,#04070c 55%,#06090e 100%);
+}
+.bogo-sale-layout{
+  position:relative;z-index:1;
+  display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);
+  gap:clamp(28px,5vw,64px);align-items:center;
+}
+.bogo-sale-visual{
+  margin:0;overflow:hidden;border:1px solid rgba(64,140,220,.3);
+  background:#000;
+}
+.bogo-sale-visual img{
+  display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;
+}
+.bogo-sale-mark{
+  display:grid;align-content:center;justify-items:start;gap:6px;
+  min-height:280px;padding:clamp(28px,4vw,48px);
+  border:1px solid rgba(64,140,220,.32);
+  background:
+    linear-gradient(145deg,rgba(64,140,220,.12),transparent 45%),
+    linear-gradient(180deg,#0c1520,#06090e);
+}
+.bogo-sale-mark-kicker{
+  font-size:.72rem;font-weight:800;letter-spacing:.28em;text-transform:uppercase;
+  color:#7eb6ef;
+}
+.bogo-sale-mark-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(3.4rem,10vw,6rem);line-height:.9;letter-spacing:.02em;
+  color:#f7f1e4;
+}
+.bogo-sale-mark-get{
+  font-family:'Bebas Neue',sans-serif;font-size:clamp(1.8rem,4vw,2.8rem);
+  letter-spacing:.12em;color:#7eb6ef;
+}
+.bogo-sale-copy .eyebrow{color:#7eb6ef}
+.bogo-sale-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(2.8rem,6vw,4.4rem);line-height:.95;letter-spacing:.02em;
+  margin:10px 0 18px;color:#f7f1e4;
+}
+.bogo-sale-lead{
+  color:rgba(247,241,228,.72);font-size:1.05rem;line-height:1.6;
+  max-width:38ch;margin:0 0 26px;
+}
+.bogo-sale-code{
+  font-family:'JetBrains Mono',monospace;color:#9ec9f5;
+  letter-spacing:.04em;
+}
+.bogo-sale-actions{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 16px}
+.bogo-sale-foot{
+  font-size:.78rem;color:rgba(247,241,228,.45);line-height:1.5;margin:0;max-width:44ch;
+}
+@media (max-width:860px){
+  .bogo-sale-layout{grid-template-columns:1fr;gap:28px}
+  .bogo-sale-mark{min-height:220px}
+}
+
 /* ---------- TikTok reward ---------- */
 .tiktok-reward-sec{background:var(--onyx);border-block:1px solid var(--line)}
 .tiktok-reward-layout{

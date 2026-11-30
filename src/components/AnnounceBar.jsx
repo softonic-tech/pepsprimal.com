@@ -1,20 +1,32 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ANNOUNCE_MSGS } from '../data/products'
 import { useSettings } from '../context/SettingsContext'
-import { normalizeSalePromo } from '../lib/settings'
+import { normalizeBogoPromo, normalizeSalePromo } from '../lib/settings'
 
 export default function AnnounceBar({ visible, onClose }) {
   const { promo } = useSettings()
   const sale = normalizeSalePromo(promo)
+  const bogo = normalizeBogoPromo(promo)
   const messages = useMemo(() => {
     const base = [...ANNOUNCE_MSGS]
+    if (bogo.enabled) {
+      base.unshift(
+        `Buy 1 Get 1 Free with code ${bogo.code} · pick one offer, can’t stack with ${sale.code}`,
+      )
+    }
     if (sale.enabled) {
       base.unshift(
-        `Black Friday: ${sale.percent}% storewide with code ${sale.code} · once per customer`,
+        `Black Friday: ${sale.percent}% storewide with code ${sale.code} · or ${bogo.enabled ? bogo.code + ' BOGO' : 'welcome code'} — pick one`,
       )
     }
     return base
-  }, [sale.code, sale.enabled, sale.percent])
+  }, [
+    bogo.code,
+    bogo.enabled,
+    sale.code,
+    sale.enabled,
+    sale.percent,
+  ])
   const [idx, setIdx] = useState(0)
   const [fade, setFade] = useState(false)
 
@@ -35,7 +47,7 @@ export default function AnnounceBar({ visible, onClose }) {
   }, [visible, messages.length])
 
   return (
-    <div className={`announce${visible ? '' : ' hidden'}${sale.enabled ? ' announce-sale' : ''}`} id="announceBar">
+    <div className={`announce${visible ? '' : ' hidden'}${sale.enabled || bogo.enabled ? ' announce-sale' : ''}`} id="announceBar">
       <span className="announce-glyph" aria-hidden="true">
         🦍
       </span>

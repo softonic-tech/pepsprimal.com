@@ -1,10 +1,11 @@
 import { useSettings } from '../context/SettingsContext'
-import { normalizeSalePromo } from '../lib/settings'
+import { normalizeBogoPromo, normalizeSalePromo } from '../lib/settings'
 import { useReveal } from '../hooks/useReveal'
 
 export default function BlackFridaySale() {
   const { promo } = useSettings()
   const sale = normalizeSalePromo(promo)
+  const bogo = normalizeBogoPromo(promo)
   const layoutRef = useReveal()
 
   if (!sale.enabled) return null
@@ -51,7 +52,9 @@ export default function BlackFridaySale() {
             </a>
           </div>
           <p className="bf-sale-foot">
-            One-time use per email. Not a TikTok reward — no approval needed.
+            {bogo.enabled
+              ? `Choose either ${sale.code} or ${bogo.code} (Buy 1 Get 1 Free) — they can’t be stacked.`
+              : 'One-time use per email. Not a TikTok reward — no approval needed.'}
           </p>
         </div>
       </div>

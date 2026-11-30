@@ -1,9 +1,37 @@
 import { supabase } from './supabase'
-import { normalizeSalePromo, normalizeTikTokCodes } from './settings'
+import {
+  normalizeBogoPromo,
+  normalizeSalePromo,
+  normalizeTikTokCodes,
+} from './settings'
 
 /** Storewide seasonal sale (e.g. Black Friday) — not TikTok-gated. */
 export function resolveSalePromo(promo) {
   return normalizeSalePromo(promo)
+}
+
+/** Storewide Buy 1 Get 1 Free — mutually exclusive with % sale. */
+export function resolveBogoPromo(promo) {
+  return normalizeBogoPromo(promo)
+}
+
+/**
+ * Mix-and-match BOGO: for every 2 units in the cart, the cheapest is free.
+ * Uses current line unit prices (after bundle tiers).
+ */
+export function computeBogoDiscount(cartItems) {
+  const units = []
+  for (const item of cartItems || []) {
+    const unitPrice = Number(item.price) || 0
+    const qty = Math.max(0, Math.floor(Number(item.qty) || 0))
+    for (let i = 0; i < qty; i += 1) units.push(unitPrice)
+  }
+  if (units.length < 2) return 0
+  units.sort((a, b) => a - b)
+  const freeCount = Math.floor(units.length / 2)
+  let discount = 0
+  for (let i = 0; i < freeCount; i += 1) discount += units[i]
+  return discount
 }
 
 /** All active TikTok redeem codes from settings. */
