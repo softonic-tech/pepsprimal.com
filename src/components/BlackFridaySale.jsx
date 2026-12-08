@@ -13,7 +13,7 @@ export default function BlackFridaySale() {
   return (
     <section
       className="bf-sale-sec"
-      id="black-friday"
+      id="eoy-sale"
       aria-labelledby="bf-sale-heading"
     >
       <div className="bf-sale-plane" aria-hidden="true" />
@@ -39,7 +39,7 @@ export default function BlackFridaySale() {
         <div className="bf-sale-copy">
           <p className="eyebrow">Limited time</p>
           <h2 id="bf-sale-heading" className="bf-sale-title">
-            Black Friday <span className="gold">Sale</span>
+            End of Year <span className="gold">Christmas Sale</span>
           </h2>
           <p className="bf-sale-lead">
             {sale.percent}% storewide. Use code{' '}

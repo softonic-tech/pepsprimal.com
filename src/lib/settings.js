@@ -10,9 +10,9 @@ export const DEFAULT_SETTINGS = {
     tiktokPercent: 50,
     tiktokCodes: [{ label: 'TikTok reward', code: 'TIKTOK50', percent: 50 }],
     saleEnabled: true,
-    saleCode: 'BLACKFRIDAY30',
+    saleCode: 'EOY30',
     salePercent: 30,
-    saleLabel: 'Black Friday sale',
+    saleLabel: 'End of Year Christmas sale',
     saleImage: '',
     bogoEnabled: true,
     bogoCode: 'BOGO',
@@ -52,9 +52,9 @@ export function normalizeSalePromo(promo) {
   let code =
     String(promo?.saleCode ?? DEFAULT_SETTINGS.promo.saleCode)
       .trim()
-      .toUpperCase() || 'BLACKFRIDAY30'
-  // Migrate retired Halloween sale → Black Friday
-  if (code === 'HALLOWEEN30') code = 'BLACKFRIDAY30'
+      .toUpperCase() || 'EOY30'
+  // Migrate retired seasonal codes → End of Year
+  if (code === 'HALLOWEEN30' || code === 'BLACKFRIDAY30') code = 'EOY30'
 
   const percent = Math.min(
     90,
@@ -66,8 +66,10 @@ export function normalizeSalePromo(promo) {
 
   let label =
     String(promo?.saleLabel ?? DEFAULT_SETTINGS.promo.saleLabel).trim() ||
-    'Black Friday sale'
-  if (/halloween/i.test(label)) label = 'Black Friday sale'
+    'End of Year Christmas sale'
+  if (/halloween|black\s*friday/i.test(label)) {
+    label = 'End of Year Christmas sale'
+  }
 
   let image = String(
     promo?.saleImage ?? DEFAULT_SETTINGS.promo.saleImage ?? '',
@@ -89,7 +91,12 @@ export function normalizeBogoPromo(promo) {
       .trim()
       .toUpperCase() || 'BOGO'
   const saleCode = normalizeSalePromo(promo).code
-  if (code === saleCode || code === 'HALLOWEEN30' || code === 'BLACKFRIDAY30') {
+  if (
+    code === saleCode ||
+    code === 'HALLOWEEN30' ||
+    code === 'BLACKFRIDAY30' ||
+    code === 'EOY30'
+  ) {
     code = 'BOGO'
   }
 
@@ -125,6 +132,7 @@ export function normalizeTikTokCodes(promo) {
         row.code !== bogoCode &&
         row.code !== 'HALLOWEEN30' &&
         row.code !== 'BLACKFRIDAY30' &&
+        row.code !== 'EOY30' &&
         row.code !== 'BOGO',
     )
 

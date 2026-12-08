@@ -16,7 +16,7 @@ export default function AnnounceBar({ visible, onClose }) {
     }
     if (sale.enabled) {
       base.unshift(
-        `Black Friday: ${sale.percent}% storewide with code ${sale.code} · or ${bogo.enabled ? bogo.code + ' BOGO' : 'welcome code'} — pick one`,
+        `End of Year: ${sale.percent}% storewide with code ${sale.code} · or ${bogo.enabled ? bogo.code + ' BOGO' : 'welcome code'} — pick one`,
       )
     }
     return base

@@ -319,10 +319,11 @@ export default function Checkout() {
     .trim()
     .toUpperCase()
   const saleEnabled = promoSettings?.saleEnabled !== false
-  const saleCode = String(promoSettings?.saleCode || 'BLACKFRIDAY30')
+  const saleCode = String(promoSettings?.saleCode || 'EOY30')
     .trim()
     .toUpperCase()
-    .replace(/^HALLOWEEN30$/, 'BLACKFRIDAY30')
+    .replace(/^HALLOWEEN30$/, 'EOY30')
+    .replace(/^BLACKFRIDAY30$/, 'EOY30')
   const salePercent = Number(promoSettings?.salePercent) || 30
   const salePromo = normalizeSalePromo(promoSettings)
   const bogoPromo = normalizeBogoPromo(promoSettings)
@@ -787,10 +788,11 @@ setApplyingTiktok(true)
                     <p className="promo-hint muted">
                       {saleEnabled || bogoEnabled ? (
                         <>
-                          Pick one end-of-year offer (can’t stack):{' '}
+                          Pick one Christmas / end-of-year offer (can’t stack):{' '}
                           {saleEnabled && (
                             <>
-                              <strong>{saleCode}</strong> for {salePercent}% off
+                              <strong>{saleCode}</strong> for {salePercent}%
+                              storewide
                             </>
                           )}
                           {saleEnabled && bogoEnabled && ' · '}
